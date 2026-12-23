@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import onnx
 import onnxruntime
 import torch
 
@@ -24,8 +25,14 @@ START = "2022-12-29"
 
 
 def old_policy(closes: np.ndarray, begin: int, groups: int):
-    """The live model: raw cash, shares and dollar prices of the five stocks."""
-    session = onnxruntime.InferenceSession(str(OLD_MODEL))
+    """The live model: raw cash, shares and dollar prices of the five stocks.
+
+    The exported graph adds random noise to its action. The dashboard uses the
+    mean instead, so this reads the layer before the noise.
+    """
+    model = onnx.load(OLD_MODEL)
+    model.graph.output.insert(0, onnx.ValueInfoProto(name="/action_net/Gemm_output_0"))
+    session = onnxruntime.InferenceSession(model.SerializeToString())
     name = session.get_inputs()[0].name
     state = {"value": 100_000.0}
 
