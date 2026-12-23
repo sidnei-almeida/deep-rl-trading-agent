@@ -1,0 +1,8 @@
+torch
+stable-baselines3
+gymnasium
+yfinance
+pandas
+numpy
+onnx
+onnxruntime

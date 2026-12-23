@@ -1,2 +1,8 @@
 
 FRONTEND_DASHBOARD_GUIDE.txt
+
+# training
+training/.venv/
+training/data/
+training/runs/
+__pycache__/
