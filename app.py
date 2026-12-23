@@ -34,7 +34,9 @@ class PredictionResponse(BaseModel):
     allocations: List[float]
 
 
-TICKERS: List[str] = ["AAPL", "MSFT", "GOOGL", "AMZN", "NVDA"]
+# Alphabetical, as yfinance returned them for training. The policy only knows
+# its inputs and outputs by position, so this order must not change.
+TICKERS: List[str] = ["AAPL", "AMZN", "GOOGL", "MSFT", "NVDA"]
 INITIAL_BALANCE: float = 100000.0
 TRANSACTION_COST: float = 0.001
 
@@ -87,7 +89,7 @@ def fetch_price_data() -> tuple[pd.DataFrame, str]:
             tickers=TICKERS,
             start="2015-01-01",
             progress=False,
-            auto_adjust=False,
+            auto_adjust=True,  # trained on split- and dividend-adjusted closes
         )
 
         # yfinance pode retornar MultiIndex ou DataFrame simples
@@ -111,7 +113,7 @@ def fetch_price_data() -> tuple[pd.DataFrame, str]:
             # garante que temos as colunas dos tickers
             available_cols = [c for c in close_df.columns if c in TICKERS]
             if available_cols and len(available_cols) == len(TICKERS):
-                final_df = close_df[available_cols].copy()
+                final_df = close_df[TICKERS].copy()
                 # Verifica se o DataFrame não está vazio após filtrar colunas
                 if not final_df.empty and len(final_df) > 0:
                     # Atualiza o CSV local com os dados frescos do yfinance
@@ -149,7 +151,7 @@ def fetch_price_data() -> tuple[pd.DataFrame, str]:
             available_cols = [c for c in df_csv.columns if c in TICKERS]
             print(f"[INFO] Colunas dos tickers esperados disponíveis: {available_cols}")
             if available_cols:
-                close_csv = df_csv[available_cols].dropna()
+                close_csv = df_csv[TICKERS].dropna()
                 print(f"[INFO] CSV após dropna. Linhas: {len(close_csv)}")
                 if not close_csv.empty and len(close_csv) > 0:
                     print(f"[INFO] Retornando CSV de fallback com {len(close_csv)} linhas")

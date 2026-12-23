@@ -89,8 +89,8 @@ flowchart LR
 | Indices | Meaning |
 |---------|---------|
 | `0` | Cash balance |
-| `1–5` | Shares owned (one per ticker) |
-| `6–10` | Current prices for the five assets |
+| `1–5` | Shares owned, in training order: AAPL, AMZN, GOOGL, MSFT, NVDA |
+| `6–10` | Current prices, in the same order |
 
 **Response** from `/predict`:
 
