@@ -18,7 +18,7 @@ import torch
 from backtest import baselines, run, score
 from data import CORE, load
 from market import STOCKS
-from walkforward import HOLDOUT_START, SEEDS, ensemble, fit_all, test_market
+from walkforward import EVERY, HOLDOUT_START, SEEDS, ensemble, fit_all, test_market
 
 OLD_MODEL = Path(__file__).parent.parent / "ppo_trader_onnx" / "ppo_policy_100k.onnx"
 START = "2022-12-29"
@@ -61,9 +61,10 @@ def main(learner: str, risk: float, seeds) -> None:
     fit_all([(learner, risk, HOLDOUT_START, seed) for seed in seeds])
     market = test_market(closes, begin)
     nets = ensemble(learner, risk, HOLDOUT_START, seeds)
+    every = EVERY.get(learner, 1)
     rows = {
-        "NEW": run(market, nets, begin, end),
-        "NEW, one day late": run(market, nets, begin, end, delay=1),
+        "NEW": run(market, nets, begin, end, every=every),
+        "NEW, one day late": run(market, nets, begin, end, delay=1, every=every),
         "old model": run(market, old_policy(closes, begin, market.groups), begin, end),
         **{k: run(market, v, begin, end) for k, v in baselines(market).items()},
     }

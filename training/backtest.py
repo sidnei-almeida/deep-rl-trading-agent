@@ -46,11 +46,12 @@ def baselines(market):
 
 
 @torch.no_grad()
-def run(market, strategy, begin, end, delay=0):
+def run(market, strategy, begin, end, delay=0, every=1):
     """Daily returns and turnover, `[days, groups]`.
 
     `delay=1` trades one day after the decision, to check that the result does
-    not depend on dealing at the very close it was computed from.
+    not depend on dealing at the very close it was computed from. `every=5` asks
+    the networks for new weights once a week and holds in between.
     """
     everyone = torch.arange(market.groups)
     held = equal_start(market.groups)
@@ -60,6 +61,8 @@ def run(market, strategy, begin, end, delay=0):
         assets, index = market.observe(seen, everyone)
         if callable(strategy):
             target = strategy(step, assets, index, held)
+        elif step % every:
+            target = held
         else:
             target = torch.stack([n.allocate(assets, index, held) for n in strategy]).mean(0)
         net, held, traded = trade(held, target, market.returns[day])

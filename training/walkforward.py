@@ -32,7 +32,10 @@ PERIODS = [
     ("2021-01-01", HOLDOUT_START),
 ]
 CONFIGS = [(learner, risk) for learner in ("direct", "ppo") for risk in (1.0, 4.0)]
+CONFIGS += [("steady", 1.0), ("steady", 4.0)]
 SEEDS = range(3)
+#: Days between decisions, for learners that do not trade daily.
+EVERY = {"steady": 5}
 
 
 def path(learner, risk, start, seed) -> Path:
@@ -87,7 +90,10 @@ def report() -> None:
         for learner, risk in CONFIGS:
             entries[f"{learner} risk {risk:g}"] = ensemble(learner, risk, start)
         for name, strategy in entries.items():
-            table.setdefault(name, []).append(score(*run(market, strategy, begin, end)))
+            every = EVERY.get(name.split()[0], 1)
+            table.setdefault(name, []).append(
+                score(*run(market, strategy, begin, end, every=every))
+            )
     print(summary(table))
     (RUNS / "development.json").write_text(
         json.dumps({k: [{m: v.tolist() for m, v in p.items()} for p in ps] for k, ps in table.items()})
