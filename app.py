@@ -46,7 +46,9 @@ def load_onnx_session() -> ort.InferenceSession:
     Carrega o modelo ONNX de política PPO em CPU.
     """
     base_dir = Path(__file__).parent
-    model_path = base_dir / "ppo_trader_onnx" / "ppo_policy_100k.onnx"
+    # Same weights as ppo_policy_100k.onnx, cut before the random sampling that
+    # training used, so the same input always gives the same answer.
+    model_path = base_dir / "ppo_trader_onnx" / "ppo_policy_100k_mean.onnx"
 
     if not model_path.exists():
         raise FileNotFoundError(f"Modelo ONNX não encontrado em {model_path}")
